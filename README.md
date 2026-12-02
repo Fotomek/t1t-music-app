@@ -33,7 +33,7 @@ Alles liegt in [`src/data/tracks.json`](src/data/tracks.json). Ein Eintrag reich
   "title": "Titel",
   "artist": "T1T CORE MUSIC",
   "audio": "/audio/neues-stueck.mp3",
-  "cover": "/brand/cover-signal.svg",
+  "cover": "/brand/t1t-core-music-square.jpg",
   "duration": 180,
   "available": true
 }

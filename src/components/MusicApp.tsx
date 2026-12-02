@@ -402,15 +402,22 @@ export function MusicApp() {
             {!track.available && (
               <p className="notice">
                 <strong>{track.note ?? "Bald verfügbar"}</strong>
-                Dieses Stück ist noch nicht in der App. Die Vorversion liegt bei Suno.
+                Dieses Stück ist noch nicht in der App.
                 {track.externalUrl && (
                   <>
                     {" "}
                     <a href={track.externalUrl} target="_blank" rel="noreferrer">
-                      Stück auf Suno öffnen
+                      Vorversion öffnen
                     </a>
                   </>
                 )}
+              </p>
+            )}
+            {track.available && track.externalUrl && (
+              <p className="suno">
+                <a href={track.externalUrl} target="_blank" rel="noreferrer">
+                  Auch auf Suno
+                </a>
               </p>
             )}
             {error && <p className="error">{error}</p>}
