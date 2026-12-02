@@ -266,7 +266,8 @@ export function MusicApp() {
 
         <main>
           <section className="hero" aria-labelledby="claim">
-            <p className="kicker">T1T MUSIC · Deggendorf</p>
+            <p className="kicker">Deggendorf</p>
+            <Wordmark size="hero" />
             <h1 id="claim" className="claim">
               <span>Signal</span>
               <span>statt</span>
@@ -316,10 +317,10 @@ export function MusicApp() {
             <figure className="person">
               <Image
                 className="portrait"
-                src="/brand/thomas-malyska-800.jpg"
+                src="/brand/thomas-malyska-ceo.jpg"
                 alt="Thomas Malyska, schwarz-weißes Porträt vor dunklem Grund"
-                width={800}
-                height={1000}
+                width={1500}
+                height={1974}
                 priority
               />
               <figcaption>

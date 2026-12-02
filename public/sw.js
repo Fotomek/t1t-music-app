@@ -8,7 +8,7 @@ self.addEventListener("install", (event) => {
         cache.addAll([
           "/",
           "/manifest.webmanifest",
-          "/favicon.svg",
+          "/brand/t1t-core-music-logo.jpg",
           "/icons/icon-192.png",
           "/icons/icon-512.png",
           "/icons/apple-touch-icon.png",

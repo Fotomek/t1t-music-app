@@ -6,7 +6,7 @@
   --dim: rgba(0, 0, 0, 0.42);
   --line: rgba(0, 0, 0, 0.14);
   --line-strong: rgba(0, 0, 0, 0.32);
-  --signal: #d0121a;
+  --signal: #d00008;
   --cover: #000000;
   --cover-ink: #ffffff;
   color-scheme: light;
@@ -19,7 +19,7 @@
   --dim: rgba(255, 255, 255, 0.42);
   --line: rgba(255, 255, 255, 0.16);
   --line-strong: rgba(255, 255, 255, 0.38);
-  --signal: #ff3b30;
+  --signal: #d00008;
   --cover: #000000;
   --cover-ink: #ffffff;
   color-scheme: dark;
@@ -98,22 +98,17 @@ a { color: inherit; }
 .text-btn:hover { color: var(--fg); }
 
 .mark {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 8px;
-  color: var(--fg);
-  line-height: 1;
+  display: block;
+  height: 42px !important;
+  width: auto !important;
+  background: #000;
 }
 
-.mark svg { display: block; height: 16px; width: auto; }
-.mark-hero svg { height: 28px; }
-.mark-music {
-  font-weight: 300;
-  letter-spacing: 0.22em;
-  font-size: 13px;
-  padding-bottom: 1px;
+.mark-hero {
+  height: auto !important;
+  width: min(88%, 360px) !important;
+  margin: 0 0 22px;
 }
-.mark-hero .mark-music { font-size: 18px; letter-spacing: 0.28em; }
 
 .hero { padding: 28px 0 18px; }
 
@@ -128,7 +123,7 @@ a { color: inherit; }
 
 .claim {
   margin: 0;
-  font-size: clamp(52px, 14vw, 92px);
+  font-size: clamp(42px, 12vw, 84px);
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 0.88;
