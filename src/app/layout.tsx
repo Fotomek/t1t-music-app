@@ -5,7 +5,7 @@ const themeScript = `(function(){try{var t=localStorage.getItem('t1t-theme');if(
 
 export const metadata: Metadata = {
   title: "T1T MUSIC",
-  description: "Signal statt Rauschen. T1T MUSIC von Thomas Malyska, Deggendorf.",
+  description: "T1T MUSIC von Thomas Malyska, Deggendorf.",
   applicationName: "T1T MUSIC",
   manifest: "/manifest.webmanifest",
   appleWebApp: {

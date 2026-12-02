@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "T1T MUSIC",
     short_name: "T1T MUSIC",
-    description: "Signal statt Rauschen. Das Musikprojekt von Thomas Malyska, Deggendorf.",
+    description: "T1T MUSIC von Thomas Malyska, Deggendorf.",
     start_url: "/",
     scope: "/",
     display: "standalone",

@@ -4,7 +4,11 @@ import Image from "next/image"
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react"
 import catalog from "@/data/tracks.json"
 import type { Track } from "@/lib/types"
+import { linesFor } from "@/lib/lyrics"
+import { removeAudio, saveAudio, savedAudioPaths } from "@/lib/offline"
 import { formatTime } from "@/lib/time"
+import { FanMail } from "./FanMail"
+import { LyricsView } from "./LyricsView"
 import { Wordmark } from "./Wordmark"
 
 const tracks = catalog.tracks as Track[]
@@ -45,6 +49,9 @@ export function MusicApp() {
   const [duration, setDuration] = useState(0)
   const [started, setStarted] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [showLyrics, setShowLyrics] = useState(false)
+  const [saved, setSaved] = useState<string[]>([])
+  const [saving, setSaving] = useState<string | null>(null)
 
   const track = tracks[index]
 
@@ -216,10 +223,36 @@ export function MusicApp() {
   }, [go])
 
   useEffect(() => {
-    if (process.env.NODE_ENV !== "production") return
     if (!("serviceWorker" in navigator)) return
     navigator.serviceWorker.register("/sw.js").catch(() => {})
+    let cancel = false
+    savedAudioPaths()
+      .then((paths) => {
+        if (!cancel) setSaved(paths)
+      })
+      .catch(() => {})
+    return () => {
+      cancel = true
+    }
   }, [])
+
+  const toggleSaved = useCallback(async (item: Track) => {
+    if (!item.audio) return
+    setSaving(item.id)
+    try {
+      if (saved.includes(item.audio)) {
+        await removeAudio(item.audio)
+        setSaved((currentSaved) => currentSaved.filter((path) => path !== item.audio))
+      } else {
+        await saveAudio(item.audio)
+        setSaved((currentSaved) => (currentSaved.includes(item.audio!) ? currentSaved : [...currentSaved, item.audio!]))
+      }
+    } catch {
+      setError("Das Stück konnte nicht für offline gesichert werden.")
+    } finally {
+      setSaving(null)
+    }
+  }, [saved])
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -253,6 +286,9 @@ export function MusicApp() {
             <a className="text-btn" href="#ceo">
               CEO
             </a>
+            <a className="text-btn" href="#fanpost">
+              Post
+            </a>
             <button
               type="button"
               className="text-btn"
@@ -265,21 +301,15 @@ export function MusicApp() {
         </header>
 
         <main>
-          <section className="hero" aria-labelledby="claim">
+          <section className="hero" aria-labelledby="lead">
             <p className="kicker">Deggendorf</p>
             <Wordmark size="hero" />
-            <h1 id="claim" className="claim">
-              <span>Signal</span>
-              <span>statt</span>
-              <span>Rauschen</span>
-            </h1>
             <span className="rule" aria-hidden="true" />
             <SignalLine />
-            <p className="lead">Das Zuhause des Musikprojekts von Thomas Malyska.</p>
-            <p className="sub">
-              Wenige Stücke, klar gesetzt. T1T MUSIC kommt aus Deggendorf und lässt stehen, was trägt.
-              Der Rest ist Rauschen.
-            </p>
+            <h1 id="lead" className="lead">
+              Das Zuhause des Musikprojekts von Thomas Malyska.
+            </h1>
+            <p className="sub">Wenige Stücke, klar gesetzt. T1T MUSIC kommt aus Deggendorf.</p>
             <a className="solid" href="#stuecke">
               Stücke anhören
             </a>
@@ -291,7 +321,7 @@ export function MusicApp() {
             </h2>
             <ol className="track-list">
               {tracks.map((item, itemIndex) => (
-                <li key={item.id}>
+                <li key={item.id} className="track-row">
                   <button
                     type="button"
                     className="track"
@@ -300,11 +330,24 @@ export function MusicApp() {
                   >
                     <span className="track-no">0{itemIndex + 1}</span>
                     <span className="track-title">{item.title}</span>
-                    <span className="track-artist">{item.artist}</span>
+                    <span className="track-artist">
+                      {item.artist}
+                      {item.audio && saved.includes(item.audio) && <span className="badge">Offline</span>}
+                    </span>
                     <span className={`track-meta${item.available ? "" : " wait"}`}>
                       {item.available ? formatTime(item.duration ?? 0) : item.note}
                     </span>
                   </button>
+                  {item.audio && (
+                    <button
+                      type="button"
+                      className={`save-btn${saved.includes(item.audio) ? " on" : ""}`}
+                      onClick={() => toggleSaved(item)}
+                      disabled={saving === item.id}
+                    >
+                      {saving === item.id ? "Sichert…" : saved.includes(item.audio) ? "Entfernen" : "Sichern"}
+                    </button>
+                  )}
                 </li>
               ))}
             </ol>
@@ -329,15 +372,18 @@ export function MusicApp() {
               </figcaption>
             </figure>
             <p className="sub" style={{ marginTop: 18 }}>
-              Thomas Malyska führt T1T MUSIC aus Deggendorf. Das Projekt steht unter einem Satz:
-              Signal statt Rauschen. Weniger Lärm, mehr das, was bleibt.
+              Thomas Malyska führt T1T MUSIC aus Deggendorf.
             </p>
           </section>
+
+          <FanMail />
         </main>
 
         <footer className="foot">
-          <p className="foot-claim">Signal statt Rauschen</p>
           <p>T1T MUSIC · Deggendorf</p>
+          <p>
+            <a href="#fanpost">Fanpost</a>
+          </p>
           <p>Keine Konten. Kein Tracking.</p>
         </footer>
       </div>
@@ -349,13 +395,31 @@ export function MusicApp() {
               Zurück
             </button>
             <Wordmark />
+            <div className="player-actions">
+              <button type="button" className="text-btn" onClick={() => setShowLyrics((open) => !open)} aria-pressed={showLyrics}>
+                {showLyrics ? "Cover" : "Text"}
+              </button>
+              {track.audio && (
+                <button
+                  type="button"
+                  className={`text-btn${saved.includes(track.audio) ? " on" : ""}`}
+                  onClick={() => toggleSaved(track)}
+                  disabled={saving === track.id}
+                >
+                  {saving === track.id ? "Sichert…" : saved.includes(track.audio) ? "Offline" : "Sichern"}
+                </button>
+              )}
+            </div>
           </div>
           <div className="player-body">
-            <div className="cover">
-              {/* Covers come from tracks.json and may be SVG. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={track.cover ?? "/brand/cover-signal.svg"} alt="" />
-            </div>
+            {showLyrics ? (
+              <LyricsView lines={linesFor(track.id)} time={current} />
+            ) : (
+              <div className="cover">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={track.cover ?? "/brand/t1t-core-music-square.jpg"} alt="" />
+              </div>
+            )}
             <h2>{track.title}</h2>
             <p className="artist">{track.artist}</p>
             <div className="seek-wrap">

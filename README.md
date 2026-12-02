@@ -1,7 +1,6 @@
 # T1T MUSIC
 
 Zuhause des Musikprojekts T1T MUSIC von Thomas Malyska, Deggendorf.
-Satz des Projekts: **Signal statt Rauschen**.
 
 Mobile-first, installierbar als PWA, auf Deutsch. Keine Konten, keine Zahlungen, kein Tracking.
 
@@ -64,3 +63,26 @@ Reihenfolge in der Datei ist die Reihenfolge in der Liste und im Player (vor / z
 Play, Pause, Zeitleiste, vor und zurück. Auf dem Sperrbildschirm steuert die Media Session API das Stück, soweit Safari das hergibt. Die Wiedergabe läuft über ein normales Audio-Element, damit sie auf dem iPhone im Hintergrund weiterlaufen kann.
 
 Hell und Dunkel stehen oben rechts. Ohne eigene Wahl folgt die App der Systemeinstellung.
+
+## Lyrics
+
+Texte liegen in [`src/data/lyrics.json`](src/data/lyrics.json), Schlüssel ist die `id` aus `tracks.json`. Zeiten sind Sekunden ab Start. Fehlt ein Eintrag, zeigt der Player „Lyrics folgen“.
+
+```json
+{
+  "signal-schlaegt-rauschen": [
+    { "t": 0.0, "text": "Erste Zeile" },
+    { "t": 8.4, "text": "Nächste Zeile" }
+  ]
+}
+```
+
+Im Player öffnet „Text“ die Ansicht. Die Zeile zur aktuellen Zeit wird hervorgehoben.
+
+## Offline
+
+„Sichern“ legt das Stück im Cache der App ab. Danach steht „Offline“ am Stück, und es spielt auch ohne Netz, sobald die Seite einmal geladen war. „Entfernen“ löscht die Kopie.
+
+## Fanpost
+
+Das Formular öffnet eine E-Mail an info@fotomek.de. Es speichert nichts.
