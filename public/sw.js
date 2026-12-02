@@ -1,16 +1,17 @@
-const SHELL = "t1t-music-shell-v2"
+const SHELL = "t1t-music-shell-v3"
 const AUDIO = "t1t-music-audio-v1"
 const KEEP = new Set([SHELL, AUDIO])
+const BASE = self.location.pathname.replace(/\/sw\.js$/, "") || ""
 
 const SHELL_URLS = [
-  "/",
-  "/manifest.webmanifest",
-  "/brand/t1t-core-music-logo.jpg",
-  "/brand/t1t-core-music-square.jpg",
-  "/icons/icon-192.png",
-  "/icons/icon-512.png",
-  "/icons/apple-touch-icon.png",
-  "/icons/icon-maskable-512.png",
+  `${BASE}/`,
+  `${BASE}/manifest.webmanifest`,
+  `${BASE}/brand/t1t-core-music-logo.jpg`,
+  `${BASE}/brand/t1t-core-music-square.jpg`,
+  `${BASE}/icons/icon-192.png`,
+  `${BASE}/icons/icon-512.png`,
+  `${BASE}/icons/apple-touch-icon.png`,
+  `${BASE}/icons/icon-maskable-512.png`,
 ]
 
 self.addEventListener("install", (event) => {
@@ -63,7 +64,7 @@ async function networkFirst(request) {
     const cached = await cache.match(request)
     if (cached) return cached
     if (request.mode === "navigate") {
-      const home = await cache.match("/")
+      const home = (await cache.match(`${BASE}/`)) || (await cache.match(`${BASE}/index.html`))
       if (home) return home
     }
     return new Response("Offline", { status: 503, headers: { "content-type": "text/plain; charset=utf-8" } })

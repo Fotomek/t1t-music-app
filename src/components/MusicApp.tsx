@@ -6,12 +6,18 @@ import catalog from "@/data/tracks.json"
 import type { Track } from "@/lib/types"
 import { linesFor } from "@/lib/lyrics"
 import { removeAudio, saveAudio, savedAudioPaths } from "@/lib/offline"
+import { assetPath } from "@/lib/paths"
 import { formatTime } from "@/lib/time"
 import { FanMail } from "./FanMail"
 import { LyricsView } from "./LyricsView"
 import { Wordmark } from "./Wordmark"
+import ceoPortrait from "../../public/brand/thomas-malyska-ceo.jpg"
 
-const tracks = catalog.tracks as Track[]
+const tracks = (catalog.tracks as Track[]).map((item) => ({
+  ...item,
+  audio: item.audio ? assetPath(item.audio) : item.audio,
+  cover: item.cover ? assetPath(item.cover) : item.cover,
+}))
 
 type Theme = "light" | "dark"
 type View = "home" | "player"
@@ -36,7 +42,7 @@ function playbackError(reason: unknown) {
 
 function absoluteUrl(path: string) {
   if (path.startsWith("http")) return path
-  return `${window.location.origin}${path}`
+  return `${window.location.origin}${assetPath(path)}`
 }
 
 export function MusicApp() {
@@ -224,7 +230,7 @@ export function MusicApp() {
 
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return
-    navigator.serviceWorker.register("/sw.js").catch(() => {})
+    navigator.serviceWorker.register(assetPath("/sw.js"), { scope: assetPath("/") }).catch(() => {})
     let cancel = false
     savedAudioPaths()
       .then((paths) => {
@@ -360,7 +366,7 @@ export function MusicApp() {
             <figure className="person">
               <Image
                 className="portrait"
-                src="/brand/thomas-malyska-ceo.jpg"
+                src={ceoPortrait}
                 alt="Thomas Malyska, schwarz-weißes Porträt vor dunklem Grund"
                 width={1500}
                 height={1974}
@@ -417,7 +423,7 @@ export function MusicApp() {
             ) : (
               <div className="cover">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={track.cover ?? "/brand/t1t-core-music-square.jpg"} alt="" />
+                <img src={track.cover ?? assetPath("/brand/t1t-core-music-square.jpg")} alt="" />
               </div>
             )}
             <h2>{track.title}</h2>

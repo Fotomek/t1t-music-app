@@ -1,3 +1,5 @@
+import { assetPath } from "@/lib/paths"
+
 const AUDIO_CACHE = "t1t-music-audio-v1"
 
 export async function savedAudioPaths(): Promise<string[]> {
@@ -10,7 +12,7 @@ export async function savedAudioPaths(): Promise<string[]> {
 export async function saveAudio(path: string): Promise<void> {
   if (!("caches" in window)) throw new Error("cache")
   if ("serviceWorker" in navigator) {
-    await navigator.serviceWorker.register("/sw.js").catch(() => undefined)
+    await navigator.serviceWorker.register(assetPath("/sw.js"), { scope: assetPath("/") }).catch(() => undefined)
   }
   const response = await fetch(path)
   if (!response.ok) throw new Error("fetch")
