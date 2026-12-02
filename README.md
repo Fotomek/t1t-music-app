@@ -49,7 +49,7 @@ Stück ohne Datei, mit Hinweis:
   "title": "Arbeitstitel",
   "artist": "T1T CORE MUSIC",
   "audio": null,
-  "cover": "/brand/cover-orbit.svg",
+  "cover": "/brand/t1t-core-music-square.jpg",
   "duration": null,
   "available": false,
   "note": "bald verfügbar",
