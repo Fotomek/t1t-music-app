@@ -1,0 +1,1 @@
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,39565,a=>{a.q("/t1t-music-app/_next/static/media/t1t-core-music-logo.2f_1tshnvv7vv.jpg")},78429,a=>{a.q("/t1t-music-app/_next/static/media/thomas-malyska-ceo.3u3jc6f4oosv9.jpg")}]);
